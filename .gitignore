@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.env
+.env.*
+daten/
+berichte/
+*_pruefbericht*.csv
+github-verifizierung.png
