@@ -1,0 +1,4 @@
+SKU;EAN;Titel
+DEMO-001;4006381333931;Erfundener Beispielartikel
+DEMO-001;4006381333932;Absichtliches SKU-Duplikat und falsche Prüfziffer
+;;Absichtlich fehlende Werte
