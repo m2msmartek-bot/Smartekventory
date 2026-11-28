@@ -10,6 +10,7 @@ Quellstand der eigenständigen PHP-Anwendung für Marktplatzberichte, Werbung, B
 - `team-*`: Teamansichten und Schnittstellen.
 - `kalk/`: Kalkulator und ERP-Anbindung.
 - `updates.js`, `updates.mjs`: Update-Anzeige.
+- `belege/`: Einstellungen und Briefpapier (siehe `belege/README.md`).
 
 ## Nicht enthalten
 
