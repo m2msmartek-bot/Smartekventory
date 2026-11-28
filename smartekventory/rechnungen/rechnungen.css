@@ -1,0 +1,32 @@
+/* Rechnungen (Testansicht) im Smartekventory-Stil */
+:root{--nav:#0D2833;--ink:#13232C;--mut:#5A6A73;--line:#DCE2E6;--accent:#F2B705;--blue:#1F6F8B;--bad:#BF3A2B;--ok:#1D6B35;--bg:#F4F6F7;--card:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 'Instrument Sans','Segoe UI',system-ui,sans-serif}
+.shell{display:grid;grid-template-columns:210px 1fr;min-height:100vh}
+.side{background:#fff;border-right:1px solid var(--line);padding:14px 0}
+.side .h{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--mut);text-transform:uppercase;padding:12px 16px 4px}
+.side a{display:block;padding:6px 16px;color:var(--ink);text-decoration:none;border-left:3px solid transparent}
+.side a:hover{background:#F2F5F7}.side a.on{border-left-color:var(--accent);background:#EEF3F5;font-weight:600}
+main{padding:16px 22px 40px;min-width:0}
+.test{background:#FFF4D6;color:#6B4B00;border:1px solid #F0D58A;border-radius:6px;padding:6px 10px;margin-bottom:12px;font-size:13px}
+h1{margin:0 0 12px;font:700 22px/1.2 'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;color:var(--nav)}
+h2{font-size:15px;margin:0 0 8px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+input,select,textarea{font:inherit;padding:6px 8px;border:1px solid #C7D0D6;border-radius:5px;background:#fff}
+button{font:inherit;padding:6px 12px;border:1px solid #C7D0D6;border-radius:5px;background:#fff;cursor:pointer}
+button.p{background:var(--nav);color:#fff;border-color:var(--nav)}button.l{border:0;background:none;color:var(--blue);padding:2px 4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:12px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px}.kpi b{display:block;font-size:20px}.kpi span{color:var(--mut);font-size:12px}
+table{width:100%;border-collapse:collapse;background:#fff}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid #EDF0F2;vertical-align:top}
+th{font-size:12px;color:var(--mut);font-weight:600;background:#FAFBFC}td.r,th.r{text-align:right}tr.click{cursor:pointer}tr.click:hover td{background:#F7FAFB}
+.st{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;background:#EEF1F3}
+.st.offen{background:#FFF4D6;color:#6B4B00}.st.bezahlt,.st.angenommen{background:#E3F3E8;color:var(--ok)}.st.ueberfaellig,.st.abgelehnt{background:#FBE9E6;color:var(--bad)}.st.entwurf{background:#EEF1F3}
+.mut{color:var(--mut)}.grid2{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:14px}
+.f{display:flex;flex-direction:column;gap:3px;margin-bottom:8px}.f span{font-size:12px;color:var(--mut)}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row .f{flex:1;min-width:140px}
+.pos input{width:100%}.pos td:first-child{min-width:240px}.sum td{border:0;padding:3px 8px}.sum .t td{font-weight:700;border-top:2px solid var(--ink)}
+.paper{background:#fff;border:1px solid var(--line);box-shadow:0 2px 8px rgba(0,0,0,.06);aspect-ratio:210/297;padding:8% 9%;font-size:9px;line-height:1.4;position:relative}
+.paper .snd{font-size:7px;color:var(--mut);border-bottom:1px solid #ccc;margin-bottom:4px}.paper h3{font-size:13px;margin:22px 0 8px}
+.paper table{font-size:8px}.paper th,.paper td{padding:3px 4px}.paper .ft{position:absolute;left:9%;right:9%;bottom:4%;font-size:6.5px;color:var(--mut);border-top:1px solid #ddd;padding-top:4px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:12px}.tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:none}.tabs button.on{border-bottom-color:var(--accent);font-weight:600}
+@media(max-width:1100px){.grid2{grid-template-columns:1fr}.shell{grid-template-columns:1fr}.side{display:flex;flex-wrap:wrap}.side .h{display:none}}
