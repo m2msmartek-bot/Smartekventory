@@ -14,3 +14,4 @@
 *.tar*
 *.bak
 .DS_Store
+/belege/vorlagen/
