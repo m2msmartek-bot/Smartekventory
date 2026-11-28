@@ -21,3 +21,11 @@ Die `.js`-Dateien sind gebündelt. Neu bauen mit `quellen/build.mjs` (esbuild) i
 ## Grenzen
 
 Reine Ablage: Smartekventory erzeugt keine Rechnungen, die Werte werden noch nirgends angewandt. Ein gemeinsamer Zugang, daher Akteur „gemeinsamer-zugang“ im Protokoll. Lokal mit PHP 8.3 und Chrome geprüft (Anmeldung, Speichern, Wiederholung, Konflikt, Ablehnungen); auf dem Server am 28.11.2026 hochgeladen, Anmeldeschutz von außen bestätigt.
+
+## Dokumentenbuilder2 (Belegvorlagen aus ErpCorePro)
+
+- Seite `dokumentenbuilder2.php`, Bundle `dokumentenbuilder2.js` aus `quellen/belege-dokumentenbuilder2-entry.tsx`
+  (nutzt `TemplateFields`, anpassbares Layout und `renderAdaptiveInvoice` aus mm-smart-erp, Zweig develop).
+- Speicherung: `data/belege-vorlagen-private.php` über `api.php` (`?bereich=vorlagen`, Aktion `saveTemplate`, Revisionen, 409 bei Konflikt, keine echten IBANs).
+- PDF-Vorschau im Browser mit Testdaten und Schrift `schrift/DejaVuSans.ttf` (Lizenz: `schrift/LICENSE_DEJAVU`).
+- „Dokumentenbuilder1“ ist der bisherige Briefpapier-Editor (`briefpapier.php`).

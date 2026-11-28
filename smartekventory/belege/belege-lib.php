@@ -222,3 +222,46 @@ function belege_stationery_save(array $state, array $cmd): array {
     $state['history'][] = ['id' => $id, 'name' => $name, 'revision' => $current + 1, 'basedOnRevision' => $current, 'reason' => $reason, 'actorId' => 'gemeinsamer-zugang', 'createdAt' => $now, 'requestId' => $requestId, 'profile' => $profile, 'assets' => $assets];
     return ['state' => $state, 'replayed' => false];
 }
+
+// ---------- Dokumentenbuilder2: Belegvorlagen mit anpassbarem Layout (aus ErpCorePro) ----------
+const BELEGE_TEMPLATES_FILE = 'belege-vorlagen-private.php';
+const BELEGE_TEMPLATES_INITIAL = ['version' => 1, 'templates' => [], 'history' => []];
+const BELEGE_TEMPLATE_TYPES = ['invoice', 'credit', 'cancellation', 'delivery-note', 'offer', 'order-confirmation', 'reminder', 'proforma'];
+
+function belege_template_check(mixed $f): array {
+    if (!is_array($f)) { throw new BelegeError(400, 'Vorlage fehlt.'); }
+    $json = json_encode($f, JSON_UNESCAPED_UNICODE);
+    if ($json === false || strlen($json) > 60000) { throw new BelegeError(400, 'Vorlage ist zu groß.'); }
+    belege_text($f['name'] ?? null, 200, 'Vorlagenname');
+    if (!in_array($f['documentType'] ?? null, BELEGE_TEMPLATE_TYPES, true)) { throw new BelegeError(400, 'Belegart ungültig.'); }
+    if (!in_array($f['language'] ?? null, ['de', 'en'], true)) { throw new BelegeError(400, 'Sprache ungültig.'); }
+    if (!is_string($f['primaryColor'] ?? null) || !preg_match('/^#[0-9A-Fa-f]{6}$/', $f['primaryColor'])) { throw new BelegeError(400, 'Primärfarbe ungültig.'); }
+    if (belege_masked($f)) { throw new BelegeError(400, 'Vorlage enthält maskierte Platzhalter wie <redacted>.'); }
+    if (preg_match('/\b[A-Z]{2}\d{2}(?: ?[A-Z0-9]{4}){3,7}\b/', $json)) { throw new BelegeError(400, 'Echte Bankdaten nicht in die Vorlage schreiben; Platzhalter wie {{issuer.bank.iban}} verwenden.'); }
+    $logo = $f['logoImageId'] ?? '';
+    if (!is_string($logo) || ($logo !== '' && (!preg_match('/^[0-9a-f]{64}$/', $logo) || !is_file(belege_dir() . '/' . belege_asset_name($logo))))) { throw new BelegeError(400, 'Logo ist nicht hochgeladen.'); }
+    return $f;
+}
+
+function belege_template_save(array $state, array $cmd): array {
+    $requestId = belege_request_id($cmd['requestId'] ?? null);
+    foreach ($state['history'] as $h) { if (($h['requestId'] ?? '') === $requestId) { return ['state' => $state, 'replayed' => true, 'id' => $h['id']]; } }
+    $fields = belege_template_check($cmd['fields'] ?? null);
+    $id = $cmd['id'] ?? null;
+    $current = 0; $index = null;
+    if ($id !== null) {
+        if (!is_string($id) || !preg_match('/^v[0-9a-f]{12}$/', $id)) { throw new BelegeError(400, 'Ungültige Vorlagenkennung.'); }
+        foreach ($state['templates'] as $i => $t) { if ($t['id'] === $id) { $current = $t['revision']; $index = $i; } }
+        if ($index === null) { throw new BelegeError(404, 'Vorlage nicht gefunden.'); }
+    } else { $id = 'v' . bin2hex(random_bytes(6)); }
+    if (($cmd['expectedRevision'] ?? null) !== $current) { throw new BelegeError(409, 'Die Vorlage wurde inzwischen geändert (jetzt Revision ' . $current . '). Bitte neu laden.'); }
+    foreach ($state['templates'] as $t) {
+        if ($t['id'] !== $id && mb_strtolower($t['fields']['name']) === mb_strtolower(trim($fields['name']))) { throw new BelegeError(409, 'Eine andere Vorlage heißt schon „' . trim($fields['name']) . '“.'); }
+    }
+    $reason = isset($cmd['reason']) && is_string($cmd['reason']) && trim($cmd['reason']) !== '' ? mb_substr(trim($cmd['reason']), 0, 300) : 'ohne Angabe';
+    $now = (int)round(microtime(true) * 1000);
+    $row = ['id' => $id, 'revision' => $current + 1, 'fields' => $fields, 'updatedAt' => $now];
+    if ($index === null) { $state['templates'][] = $row; } else { $state['templates'][$index] = $row; }
+    $state['history'][] = ['id' => $id, 'name' => trim($fields['name']), 'revision' => $current + 1, 'reason' => $reason, 'actorId' => 'gemeinsamer-zugang', 'createdAt' => $now, 'requestId' => $requestId];
+    return ['state' => $state, 'replayed' => false, 'id' => $id];
+}
