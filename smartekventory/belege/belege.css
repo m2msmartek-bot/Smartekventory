@@ -29,3 +29,12 @@ button{font:inherit;cursor:pointer}form button[type=submit]{background:var(--nav
 .hint,.note{color:#5b6775}.error,.error-box{color:#b3261e}.ok{color:#1d6b35}button{margin:2px;padding:4px 10px;border:1px solid #c3ccd6;background:#fff;border-radius:4px;cursor:pointer}button:disabled{opacity:.5;cursor:default}button.primary{background:#155bb5;color:#fff;border-color:#155bb5}
 .review-pages{display:flex;gap:20px;flex-wrap:wrap}.review-pages figure{margin:0}.review-pages figcaption{font-weight:600;margin-bottom:4px}.changes ul{margin:4px 0 8px;columns:2}
 .stationery-editor{font-size:13px}button.primary{background:var(--nav);border-color:var(--nav)}
+/* Dokumentenbuilder2 (Vorlagenfelder aus ErpCorePro) */
+.dok2-form fieldset{border:1px solid var(--line);border-radius:8px;background:#fff;margin:0 0 12px;padding:10px 14px}.dok2-form legend{font-weight:600;padding:0 4px}
+.dok2-form .field{display:flex;flex-direction:column;gap:3px;margin:6px 0}.dok2-form .field span{font-size:12px;color:var(--mut)}
+.dok2-form input:not([type=checkbox]):not([type=color]),.dok2-form select,.dok2-form textarea{font:inherit;padding:6px 8px;border:1px solid #C7D0D6;border-radius:5px;background:#fff;max-width:100%}
+.dok2-form textarea{min-height:70px;width:100%}.dok2-form .billing-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:4px 12px}
+.dok2-form .billing-ack{display:block;margin:4px 0}.dok2-form .banner{background:#FFF4D6;border:1px solid #F0D58A;border-radius:6px;padding:6px 10px;font-size:13px}
+.dok2-form .toolbar{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.dok2-form code{font-size:11px;background:#EEF1F3;border-radius:3px;padding:0 3px;margin-right:3px}.dok2-form details{margin:6px 0}.dok2-form .fine-print{font-size:12px;color:var(--mut)}
+.button{font:inherit;padding:6px 12px;border:1px solid #C7D0D6;border-radius:5px;background:#fff;cursor:pointer}.button.primary{background:var(--nav);color:#fff;border-color:var(--nav)}
+.dok2-form .field input:not([type=checkbox]):not([type=color]),.dok2-form .field select{width:100%}
