@@ -41,6 +41,10 @@ try {
             $history = array_map(fn($h) => array_diff_key($h, ['profile' => 1, 'assets' => 1]), array_slice(array_reverse($state['history']), 0, 100));
             belege_reply(200, ['profiles' => $state['profiles'], 'history' => $history]);
         }
+        if ($bereich === 'vorlagen') {
+            $state = belege_read(BELEGE_TEMPLATES_FILE, BELEGE_TEMPLATES_INITIAL);
+            belege_reply(200, ['templates' => $state['templates'], 'history' => array_slice(array_reverse($state['history']), 0, 100)]);
+        }
         throw new BelegeError(400, 'Unbekannter Bereich.');
     }
     if ($method !== 'POST') { throw new BelegeError(405, 'Methode nicht unterstützt.'); }
@@ -74,6 +78,16 @@ try {
         $saved = null;
         foreach ($result['state']['profiles'] as $p) { if ($p['id'] === $cmd['id']) { $saved = $p; } }
         belege_reply(200, ['replayed' => $result['replayed'], 'profile' => $saved]);
+    }
+    if ($action === 'saveTemplate') {
+        $result = belege_locked('.belege-vorlagen.lock', function () use ($cmd) {
+            $r = belege_template_save(belege_read(BELEGE_TEMPLATES_FILE, BELEGE_TEMPLATES_INITIAL), $cmd);
+            if (!$r['replayed']) { belege_write(BELEGE_TEMPLATES_FILE, $r['state']); }
+            return $r;
+        });
+        $saved = null;
+        foreach ($result['state']['templates'] as $t) { if ($t['id'] === $result['id']) { $saved = $t; } }
+        belege_reply(200, ['replayed' => $result['replayed'], 'template' => $saved]);
     }
     throw new BelegeError(400, 'Unbekannte Aktion.');
 } catch (BelegeError $e) {
