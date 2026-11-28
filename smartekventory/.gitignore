@@ -1,0 +1,17 @@
+/data/
+/config.php
+/kalk/api/erp-config.php
+/smk-shopify-private/
+/easybill2/
+*.env
+.env*
+*.sql
+*.sqlite*
+*.db
+*.csv
+*.pdf
+*.zip
+*.tar*
+*.bak
+.DS_Store
+/belege/vorlagen/
