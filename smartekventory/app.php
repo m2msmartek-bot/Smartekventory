@@ -209,11 +209,11 @@ section[hidden]{display:none}
 <div class="tiles" id="ea_tiles"></div>
 <div class="card"><h3>Aktive Angebote</h3><div id="ea_tab"></div></div></section>
 
-<section class="pane" id="p_schlauchkalkulation" hidden><div class="card"><h3>Kalkulation für Eigenproduktion Schläuche</h3><p>Schlauchsets und Komponenten kalkulieren.</p><p><a href="https://smartek-set-kalkulator-nov26.atomictunes.chatgpt.site/" target="_blank" rel="noopener noreferrer">Kalkulation im eigenen Tab öffnen ↗</a></p><p class="note">Die Kalkulation speichert ihre Daten lokal im jeweiligen Browser. Bitte regelmäßig eine Sicherung exportieren.</p></div></section>
+<section class="pane" id="p_schlauchkalkulation" hidden><div class="card"><p>Die Kalkulation speichert ihre Daten lokal in diesem Browser. <a href="kalkulation/index.php" target="_blank" rel="noopener noreferrer">In eigenem Tab öffnen ↗</a></p><iframe id="schlauchframe" data-src="kalkulation/index.php" title="Set-Kalkulator" style="width:100%;height:calc(100vh - 180px);min-height:700px;border:0"></iframe></div></section>
 <section class="pane" id="p_kalkulator" hidden><div class="sub">Produktkalkulator für Verkaufspreis, Einkauf und Marge. Läuft hinter derselben Anmeldung. Für den Artikelabruf aus ERP Core Pro meldest du dich im Kalkulator unter „ERP-Verbindung“ zusätzlich mit deinem ERP-Konto an. <a href="kalk/index.php" target="_blank" rel="noopener">In eigenem Tab öffnen</a></div><iframe id="kalkframe" title="Produktkalkulator" data-src="kalk/index.php?embed=1&amp;v=20261127-3"></iframe></section>
 <section class="pane" id="p_shopify_dieballerei" hidden><div class="sub">Umsätze und Bestellungen von dieballerei.de direkt aus Shopify.</div><div class="bar"><label for="shopify-period">Zeitraum</label><select class="sel" id="shopify-period"><option value="7">7 Tage</option><option value="30">30 Tage</option><option value="90">90 Tage</option></select></div><p class="note" id="shopify-status" role="status" aria-live="polite">Shopify-Daten werden beim Öffnen geladen.</p><div class="tiles" id="shopify-tiles"></div></section>
 <section class="pane" id="p_belege_einstellungen" hidden><div class="sub">Einstellungen für Belege mit Geltungsbereich und Herkunft. <a href="belege/einstellungen.php" target="_blank" rel="noopener">In eigenem Tab öffnen</a></div><iframe class="belegeframe" title="Belege · Einstellungen" data-src="belege/einstellungen.php"></iframe></section>
-<section class="pane" id="p_belege_rechnungen" hidden><div class="sub">Rechnungsprogramm als Testansicht mit erfundenen Daten, bis die easybill-API angebunden ist. <a href="rechnungen/index.php" target="_blank" rel="noopener">In eigenem Tab öffnen</a></div><iframe class="belegeframe" title="Rechnungssystem EasySmartek" data-src="rechnungen/index.php"></iframe></section>
+<section class="pane" id="p_belege_rechnungen" hidden><div class="sub">Rechnungsprogramm als Testansicht mit erfundenen Daten, bis die easybill-API angebunden ist. <a href="rechnungen/index.php" target="_blank" rel="noopener">In eigenem Tab öffnen</a></div><iframe class="belegeframe" title="Rechnungssystem EasySmartek" data-src="rechnungen/landing.php"></iframe></section>
 <section class="pane" id="p_belege_erpcorepro" hidden><div class="sub">Unser eigenes ERP mit Rechnungsmodul. <a href="erpcorepro/index.php" target="_blank" rel="noopener">In eigenem Tab öffnen</a></div><iframe class="belegeframe" title="Rechnungssystem ErpCorePro" data-src="erpcorepro/index.php"></iframe></section>
 <section class="pane" id="p_belege_briefpapier" hidden><div class="sub">Briefpapier je Marke mit Editor und Vorschau vor dem Speichern. <a href="belege/briefpapier.php" target="_blank" rel="noopener">In eigenem Tab öffnen</a></div><iframe class="belegeframe" title="Dokumentenbuilder1" data-src="belege/briefpapier.php"></iframe></section>
 <section class="pane" id="p_belege_dokumentenbuilder2" hidden><div class="sub">Belegvorlagen mit anpassbarem Layout aus ErpCorePro, mit PDF-Vorschau (Testdaten). <a href="belege/dokumentenbuilder2.php" target="_blank" rel="noopener">In eigenem Tab öffnen</a></div><iframe class="belegeframe" title="Dokumentenbuilder2" data-src="belege/dokumentenbuilder2.php"></iframe></section>
@@ -242,7 +242,7 @@ section[hidden]{display:none}
 
 <script src="convert.js"></script>
 <script type="module" src="updates.js?v=20261127-3"></script>
-<script src="amazon-periods.js?v=20261127-1"></script>
+<script src="amazon-periods.js?v=20261128-2"></script>
 <script>
 function dIso(s){return String(s).split('-').reverse().join('.')}
 function noticeRows(id, rows, cells) { const host=document.getElementById(id); host.replaceChildren(); if (!rows.length) { host.textContent='Keine passenden Daten vorhanden.'; return; } const table=document.createElement('table'); rows.forEach(row=>{const tr=document.createElement('tr'); cells(row).forEach(value=>{const td=document.createElement('td');td.textContent=value;tr.appendChild(td)});table.appendChild(tr)});host.appendChild(table); }
@@ -790,5 +790,7 @@ fetch('data/meta.php').then(r=>r.ok?r.json():{}).catch(()=>({})).then(m=>{
 
 <script src="shopify-ui.js?v=20261127-2"></script>
 <script src="team-v2.js?v=20261128-2"></script>
-<script src="smartekex.js?v=20261128-1"></script>
+<script src="smartekex.js?v=20261128-4"></script>
+<script src="rechnungen-scroll.js?v=20261128-1"></script>
+<script src="amazon-eu-report.js?v=20261128-1" defer></script>
 </body></html>

@@ -72,10 +72,17 @@
       else button.title = 'Passender Umsatzexport fehlt';
       return {button, days};
     });
-    host.replaceChildren(label, select, ...buttons.map(x => x.button), status);
+    const fromLabel = element('label', 'Von'); fromLabel.htmlFor = 'u_custom_from';
+    const from = element('input', '', 'u_custom_from'); from.type = 'date';
+    const toLabel = element('label', 'Bis'); toLabel.htmlFor = 'u_custom_to';
+    const to = element('input', '', 'u_custom_to'); to.type = 'date';
+    const apply = element('button', 'Zeitraum anzeigen'); apply.type = 'button';
+    from.setAttribute('aria-describedby', status.id); to.setAttribute('aria-describedby', status.id);
+    host.replaceChildren(label, select, ...buttons.map(x => x.button), fromLabel, from, toLabel, to, apply, status);
     let current = null, generation = 0;
     function controls(loading) {
       select.disabled = loading;
+      from.disabled = loading; to.disabled = loading; apply.disabled = loading;
       host.setAttribute('aria-busy', String(loading));
       buttons.forEach(({button, days}) => {
         button.disabled = loading || !periods.some(p => p.days === days);
@@ -101,7 +108,7 @@
         }
         if (!validData(data, p)) throw new Error('Zeitraum passt nicht zum Export');
         if (request !== generation) return;
-        render(data); current = p;
+        render(data); current = p; from.value = p.s; to.value = p.e;
         status.textContent = availableNote();
       } catch (error) {
         if (request !== generation) return;
@@ -112,9 +119,58 @@
         if (request === generation) controls(false);
       }
     }
+    async function loadDaily(p) {
+      const request = ++generation;
+      controls(true);
+      status.setAttribute('role', 'status'); status.textContent = 'Tagesumsatz wird geladen …';
+      try {
+        const report = await read('amazon-eu-data.php');
+        if (!Array.isArray(report.days) || !Array.isArray(report.columns) || p.s < report.start || p.e > report.end) throw new Error('Zeitraum nicht verfügbar');
+        const days = report.days.filter(day => day.date >= p.s && day.date <= p.e);
+        if (days.length !== p.days || new Set(days.map(day => day.date)).size !== p.days || days.some(day => !Array.isArray(day.values) || day.values.length !== report.columns.length || day.values.some(value => !Number.isFinite(value)))) throw new Error('Tagesdaten unvollständig');
+        if (request !== generation) return;
+        const totals = {};
+        report.columns.forEach((column, i) => {
+          const currency = column.split(' ').pop();
+          totals[currency] = (totals[currency] || 0) + days.reduce((sum, day) => sum + day.values[i], 0);
+        });
+        const money = (value, currency) => new Intl.NumberFormat('de-DE', {style: 'currency', currency}).format(value / 100);
+        const tiles = doc.getElementById('u_tiles'); tiles.replaceChildren();
+        Object.entries(totals).forEach(([currency, value]) => {
+          const tile = element('div'); tile.className = 'tile';
+          tile.append(element('b', money(value, currency)), element('span', 'Artikelumsatz ' + currency));
+          tiles.append(tile);
+        });
+        doc.getElementById('u_per').textContent = `Zeitraum ${format(p.s)} bis ${format(p.e)} · Quelle: Amazon-EU-Tagesbericht`;
+        doc.getElementById('u_split').textContent = 'Aufteilung nach Werbung und organischem Umsatz nicht verfügbar.';
+        doc.getElementById('u_loss').textContent = 'Profit und Marge für diesen Zeitraum nicht verfügbar.';
+        doc.getElementById('u_tab').textContent = 'Eine Auswertung nach SKU ist für diesen Zeitraum nicht verfügbar.';
+        current = p; select.selectedIndex = -1;
+        status.textContent = 'Artikelpreise ohne Versand; offene Bestellungen enthalten, Stornierungen ausgeschlossen. Erstattungen nicht abgezogen. Währungen werden nicht umgerechnet.';
+      } catch (error) {
+        if (request !== generation) return;
+        status.setAttribute('role', 'alert');
+        status.textContent = 'Für diesen Zeitraum liegen keine vollständigen Tagesdaten vor. Die bisherige Auswertung bleibt angezeigt.';
+      } finally {
+        if (request === generation) controls(false);
+      }
+    }
     select.addEventListener('change', () => {
       const p = byKey.get(select.value);
       if (p) return load(p);
+    });
+    apply.addEventListener('click', () => {
+      const requested = period(from.value, to.value);
+      if (!requested) {
+        status.setAttribute('role', 'alert');
+        status.textContent = 'Bitte ein gültiges Von- und Bis-Datum auswählen.';
+        return;
+      }
+      const available = byKey.get(requested.key);
+      if (!available) {
+        return loadDaily(requested);
+      }
+      return load(available);
     });
     await load(periods[0]);
     if (!current && legacy && validData(legacy)) {
