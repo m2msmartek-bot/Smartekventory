@@ -339,7 +339,7 @@ const tabs=document.querySelectorAll('button[data-t]');
 function show(id){const bt=document.querySelector('button[data-t="'+id+'"]');if(bt)document.getElementById('pt').textContent=bt.dataset.titel||bt.textContent.trim();tabs.forEach(b=>b.classList.toggle('on',b.dataset.t==id));document.querySelectorAll('.pane').forEach(p=>p.hidden=p.id!='p_'+id);try{history.replaceState(null,'','#'+id)}catch(e){}
  if(id=='schlauchkalkulation'){const f=document.getElementById('schlauchframe');if(f&&!f.src)f.src=f.dataset.src}
  if(id=='kalkulator'){const f=document.getElementById('kalkframe');if(f&&!f.src)f.src=f.dataset.src}
- if(id.startsWith('belege_')){const f=document.querySelector('#p_'+id+' iframe');if(f&&!f.src)f.src=f.dataset.src}
+ if(id.startsWith('belege_')||id==='rechtliches'){const f=document.querySelector('#p_'+id+' iframe');if(f&&!f.src)f.src=f.dataset.src}
  if(LAZY[id]){const f=LAZY[id];delete LAZY[id];f()}}
 tabs.forEach(b=>b.addEventListener('click',()=>show(b.dataset.t)));
 show((location.hash||'#umsatz').slice(1)||'umsatz');
