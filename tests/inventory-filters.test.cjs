@@ -19,3 +19,11 @@ test('unknown quantities do not count as zero or positive', () => {
 test('default filters leave all records visible', () => {
   assert.deepEqual(filterInventory(rows, {}).map(r=>r.sku), ['A','B','C','D']);
 });
+
+
+test('recognizes the report summary without discarding real products', () => {
+  const { isSummaryRow } = require('../smartekventory/inventory-filters.js');
+  assert.equal(isSummaryRow({sku:' Summe ', asin:'', titel:'', verf:2361}), true);
+  assert.equal(isSummaryRow({sku:'Summe', asin:'B123', titel:'Artikel'}), false);
+  assert.equal(isSummaryRow({sku:'other', asin:'', titel:''}), false);
+});

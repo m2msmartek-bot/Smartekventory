@@ -243,7 +243,7 @@ section[hidden]{display:none}
 <script src="convert.js"></script>
 <script type="module" src="updates.js?v=20261127-3"></script>
 <script src="amazon-periods.js?v=20261127-1"></script>
-<script src="inventory-filters.js?v=1"></script>
+<script src="inventory-filters.js?v=2"></script>
 <script src="issues.js?v=1"></script>
 <script>
 function dIso(s){return String(s).split('-').reverse().join('.')}
@@ -472,7 +472,8 @@ if(SD&&SD.length){
 })();
 
 // ---- Bestand
-get('data/inventory.php').then(I=>{
+get('data/inventory.php').then(rows=>{
+  const I=rows.filter(row=>!SmkInventoryFilters.isSummaryRow(row));
   const ek=I.reduce((s,x)=>s+x.wert,0);
   document.getElementById('b_tiles').innerHTML=[tile(EUR(ek),'Inventurwert (EK netto)','',1),tile(L(sum(I,'verf')),'Verfügbar (Stück)'),tile(L(sum(I,'inb')),'Inbound (Stück)'),tile(L(sum(I,'res')),'Reserviert (Stück)'),tile(L(sum(I,'unf')),'Nicht verkaufbar (Stück)','neg'),tile(EUR(sum(I,'wert_unf')),'Wert nicht verkaufbar','neg')].join('');
   const filters=['b_availability','b_inbound','b_unsellable'].map(id=>document.getElementById(id));
