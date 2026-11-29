@@ -160,7 +160,7 @@
     return {
       issues: rows.slice(0, 300).map(x => ({
         asin: x['ASIN'], sku: x['SKU'], name: x['Produktname'].slice(0, 80), bestand: de(x['Bestand']), grad: x['Schweregrad'], code: x['Code'],
-        msg: x['Meldung'].slice(0, 160), risk: x['Removal-Risiko'], rel: rel(x)
+        msg: x['Meldung'] || '', risk: x['Removal-Risiko'], rel: rel(x)
       }))
     };
   };

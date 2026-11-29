@@ -21,3 +21,15 @@ Vor einer Wiederherstellung sind Konfiguration, Dateischutz, Laufzeit und Daten 
 ## Daten und Betrieb
 
 Amazon-Umsatzzeiträume entsprechen vorhandenen vollständigen Exporten; fehlende Zeiträume können nicht aus aggregierten Werten berechnet werden. Echt- und Testdaten getrennt halten. Änderungen zunächst lokal prüfen und den Server nur nach ausdrücklicher Freigabe aktualisieren.
+
+## Lokale Erweiterung: kombinierbare Bestandsfilter
+
+In der Inventurliste lassen sich Verfügbarkeit, Inbound und nicht verkaufbarer Bestand gemeinsam nach null oder positiven Mengen filtern. Die Suche wirkt zusätzlich; der vorhandene CSV-Export enthält alle gefilterten Zeilen. Grundlage ist der zuletzt importierte FBA-Inventurbericht; die Kennzahlen darüber zeigen weiterhin den gesamten importierten Bestand. Der Konverter der Quelldatei bestimmt, wie fehlende Felder behandelt werden.
+
+Test: `node --test tests/inventory-filters.test.cjs` im Repository-Hauptverzeichnis.
+
+## Lokale Erweiterung: Listing-Probleme
+
+Die Meldungsliste bietet kombinierbare Filter für Schweregrad, Code und Bestand sowie einen Dialog für den importierten Meldungstext. Bei neuem Import bleibt der Meldungstext vollständig erhalten; bereits gespeicherte gekürzte Meldungen erfordern einen erneuten Import des Berichts. Fehler, Warnungen, Informationen und sonstige Schweregrade werden getrennt gezählt. Alle Zahlen betreffen weiterhin nur die nach Relevanz ausgewählten bis zu 300 offenen Meldungen aus dem Import, nicht alle Probleme im Konto. Die Daten werden nur gelesen und nicht bei Amazon geändert.
+
+Test: `node --test tests/issues.test.cjs`.

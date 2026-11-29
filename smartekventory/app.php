@@ -145,11 +145,11 @@ section[hidden]{display:none}
 <div class="row2"><div class="card"><h3>Ausgaben je Tag</h3><div id="a_day"></div></div><div class="card"><h3>Streuverlust</h3><div id="a_waste" style="font-size:16px"></div><div class="note">Der Filter „Ausgaben ohne Kauf“ in der Suchbegriff-Tabelle zeigt die Begriffe.</div></div></div>
 <div class="card"><h3>Kampagnen</h3><div id="a_camp"></div></div><div class="card"><h3>Suchbegriffe</h3><div id="a_term"></div></div><div class="card"><h3>Beworbene SKUs</h3><div id="a_sku"></div></div></section>
 
-<section class="pane" id="p_bestand" hidden><div class="tiles" id="b_tiles"></div><div class="card"><h3>Inventurliste</h3><div id="b_tab"></div></div></section>
+<section class="pane" id="p_bestand" hidden><div class="tiles" id="b_tiles"></div><div class="card"><h3>Inventurliste</h3><p class="note">Bestandsfilter lassen sich kombinieren und gelten auch für den CSV-Export. Grundlage ist der zuletzt importierte FBA-Inventurbericht.</p><div class="bar" aria-label="Bestandsfilter"><label>Verfügbar <select id="b_availability"><option value="all">Alle</option><option value="positive">Über 0</option><option value="none">0</option></select></label><label>Inbound <select id="b_inbound"><option value="all">Alle</option><option value="yes">Über 0</option><option value="no">0</option></select></label><label>Nicht verkaufbar <select id="b_unsellable"><option value="all">Alle</option><option value="yes">Über 0</option><option value="no">0</option></select></label><button type="button" id="b_reset">Bestandsfilter zurücksetzen</button></div><div id="b_tab"></div></div></section>
 
 <section class="pane" id="p_probleme" hidden><div class="tiles" id="p_tiles"></div>
 <div class="card"><h3>Probleme je Artikel</h3><div class="note" id="p_sum" style="margin:0 0 10px"></div><div id="p_art"></div></div>
-<div class="card"><h3>Alle Meldungen einzeln</h3><div id="p_tab"></div></div></section>
+<div class="card"><h3>Alle Meldungen einzeln</h3><p class="note">Die Auswahl gilt zusätzlich zur Suche und für den CSV-Export. Bisherige Importe können gekürzte Meldungen enthalten; für vollständige Texte den Bericht erneut importieren.</p><div class="bar" aria-label="Meldungen filtern"><label>Schweregrad <select id="issue_severity"><option value="">Alle</option><option>Fehler</option><option>Warnung</option><option>Info</option></select></label><label>Code <select id="issue_code"><option value="">Alle</option></select></label><label><input type="checkbox" id="issue_stock"> Nur mit Bestand</label><button type="button" id="issue_reset">Meldungsfilter zurücksetzen</button></div><div id="p_tab"></div></div><dialog id="issue_dialog" aria-labelledby="issue_dialog_title"><h3 id="issue_dialog_title">Problem-Meldung</h3><p id="issue_detail_identity"></p><p id="issue_detail_meta"></p><p id="issue_detail_message" style="white-space:pre-wrap;overflow-wrap:anywhere"></p><button type="button" id="issue_close">Schließen</button></dialog></section>
 
 <section class="pane" id="p_einsendungen" hidden><h2 style="font-size:17px;margin:0 0 2px">Vorschlag FBA - Einsendungen</h2>
 <div class="sub" id="src">Lade Daten …</div>
@@ -243,6 +243,8 @@ section[hidden]{display:none}
 <script src="convert.js"></script>
 <script type="module" src="updates.js?v=20261127-3"></script>
 <script src="amazon-periods.js?v=20261127-1"></script>
+<script src="inventory-filters.js?v=1"></script>
+<script src="issues.js?v=1"></script>
 <script>
 function dIso(s){return String(s).split('-').reverse().join('.')}
 function noticeRows(id, rows, cells) { const host=document.getElementById(id); host.replaceChildren(); if (!rows.length) { host.textContent='Keine passenden Daten vorhanden.'; return; } const table=document.createElement('table'); rows.forEach(row=>{const tr=document.createElement('tr'); cells(row).forEach(value=>{const td=document.createElement('td');td.textContent=value;tr.appendChild(td)});table.appendChild(tr)});host.appendChild(table); }
@@ -312,7 +314,7 @@ function table(host,cols,rows,o={}){
   cnt.addEventListener('click',e=>{if(e.target.closest('.more')){o.max=Math.min(o.max*25,20000);draw()}});
   function draw(){
     const t=(q.value||'').toLowerCase(),f=o.filters[sel?+sel.value:0];
-    let v=rows.filter(r=>(!f||f.fn(r))&&(!t||o.search.some(k=>String(r[k]).toLowerCase().includes(t))));
+    let v=rows.filter(r=>(!f||f.fn(r))&&(!o.additionalFilter||o.additionalFilter(r))&&(!t||o.search.some(k=>String(r[k]).toLowerCase().includes(t))));
     const c=cols.find(c=>c.k==o.sort);v.sort((a,b)=>{const x=a[o.sort],y=b[o.sort];return(typeof x=='string'?String(x).localeCompare(y):(x||0)-(y||0))*o.dir});
     th.innerHTML=cols.map(c=>`<th class="${c.t?'l':''}" data-k="${c.k}">${c.l}${o.sort==c.k?(o.dir>0?' ▲':' ▼'):''}</th>`).join('');
     const mx={};cols.forEach(c=>{if(c.bar)mx[c.k]=Math.max(...v.map(r=>Math.abs(r[c.k]||0)),1)});
@@ -321,7 +323,7 @@ function table(host,cols,rows,o={}){
     cur=v;cnt.innerHTML=L(v.length)+' Zeilen'+(v.length>o.max?' · erste '+L(o.max)+' angezeigt'+(o.max<20000?' · <button type="button" class="lnk more">mehr anzeigen</button>':' · vollständig im CSV'):'');
   }
   th.addEventListener('click',e=>{const k=e.target.closest('th')?.dataset.k;if(!k)return;if(o.sort==k)o.dir*=-1;else{o.sort=k;o.dir=cols.find(c=>c.k==k).t?1:-1}draw()});
-  q.addEventListener('input',draw);if(sel)sel.addEventListener('change',draw);draw();
+  q.addEventListener('input',draw);if(sel)sel.addEventListener('change',draw);(o.filterInputs||[]).forEach(input=>input.addEventListener('change',draw));draw();
 }
 function bars(host,items,fmt=EUR){const m=Math.max(...items.map(i=>Math.abs(i.v)),1);host.innerHTML=items.map(i=>`<div class="br"><span class="bl" title="${E(i.l)}">${E(i.l)}</span><span class="bt"><i style="width:${Math.abs(i.v)/m*100}%;background:${i.c||'var(--acc)'}"></i></span><span class="bv">${fmt(i.v)}</span></div>`).join('')}
 function stack(host,items){const t=items.reduce((s,i)=>s+i.v,0)||1;host.innerHTML='<div class="stack">'+items.map(i=>`<i style="width:${i.v/t*100}%;background:${i.c}" title="${E(i.l)}"></i>`).join('')+'</div><div class="legend">'+items.map(i=>`<div><span class="dot" style="background:${i.c}"></span><b>${EUR(i.v)}</b><span>${E(i.l)} · ${PCT(i.v/t)}</span></div>`).join('')+'</div>'}
@@ -473,28 +475,45 @@ if(SD&&SD.length){
 get('data/inventory.php').then(I=>{
   const ek=I.reduce((s,x)=>s+x.wert,0);
   document.getElementById('b_tiles').innerHTML=[tile(EUR(ek),'Inventurwert (EK netto)','',1),tile(L(sum(I,'verf')),'Verfügbar (Stück)'),tile(L(sum(I,'inb')),'Inbound (Stück)'),tile(L(sum(I,'res')),'Reserviert (Stück)'),tile(L(sum(I,'unf')),'Nicht verkaufbar (Stück)','neg'),tile(EUR(sum(I,'wert_unf')),'Wert nicht verkaufbar','neg')].join('');
-  table(document.getElementById('b_tab'),[{k:'sku',l:'SKU',t:1},{k:'titel',l:'Titel',t:1,w:1,f:(v,r)=>az(v,r.asin)},{k:'verf',l:'Verfügbar',f:v=>L(v)},{k:'res',l:'Reserviert',f:v=>L(v)},{k:'inb',l:'Inbound',f:v=>L(v)},{k:'unf',l:'Nicht verk.',f:v=>L(v)},{k:'ges',l:'Gesamt',f:v=>L(v)},{k:'ek',l:'EK',f:v=>EUR(v,2)},{k:'wert',l:'Wert',f:v=>EUR(v,2),bar:1},{k:'hinweis',l:'Hinweis',t:1}],I,{sort:'wert',search:['sku','titel','asin'],filters:[{label:'Alle',fn:()=>1},{label:'Nicht verkaufbar > 0',fn:x=>x.unf>0},{label:'Verfügbar = 0',fn:x=>x.verf==0},{label:'Inbound > 0',fn:x=>x.inb>0}]});
+  const filters=['b_availability','b_inbound','b_unsellable'].map(id=>document.getElementById(id));
+  document.getElementById('b_reset').addEventListener('click',()=>{filters.forEach(input=>{input.value='all'});filters[0].dispatchEvent(new Event('change'));});
+  table(document.getElementById('b_tab'),[{k:'sku',l:'SKU',t:1},{k:'titel',l:'Titel',t:1,w:1,f:(v,r)=>az(v,r.asin)},{k:'verf',l:'Verfügbar',f:v=>L(v)},{k:'res',l:'Reserviert',f:v=>L(v)},{k:'inb',l:'Inbound',f:v=>L(v)},{k:'unf',l:'Nicht verk.',f:v=>L(v)},{k:'ges',l:'Gesamt',f:v=>L(v)},{k:'ek',l:'EK',f:v=>EUR(v,2)},{k:'wert',l:'Wert',f:v=>EUR(v,2),bar:1},{k:'hinweis',l:'Hinweis',t:1}],I,{sort:'wert',search:['sku','titel','asin'],filterInputs:filters,additionalFilter:r=>SmkInventoryFilters.filterInventory([r],{availability:filters[0].value,inbound:filters[1].value,unsellable:filters[2].value}).length>0});
 });
 
 // ---- Probleme
 get('data/issues.php').then(P=>{
   // Je Artikel zusammengefasst
   const G={};
-  P.forEach(x=>{const key=x.asin||x.sku;const g=G[key]||(G[key]={asin:x.asin,sku:x.sku,name:x.name,bestand:x.bestand,rel:0,anz:0,fehler:0,warn:0,codes:[],risk:''});
-    g.anz++; if(x.grad=='Fehler')g.fehler++; else g.warn++;
+  P.forEach((x,index)=>{x.detailId=index;const key=x.asin||x.sku||'__missing_'+index;const g=G[key]||(G[key]={asin:x.asin,sku:x.sku,name:x.name,bestand:x.bestand,rel:0,anz:0,fehler:0,warn:0,codes:[],risk:''});
+    g.anz++; if(x.grad=='Fehler')g.fehler++; else if(x.grad=='Warnung')g.warn++;
     if(!g.codes.includes(x.code))g.codes.push(x.code);
     if(x.rel>g.rel)g.rel=x.rel;
     if(x.risk&&x.risk!=='-'&&!g.risk)g.risk=x.risk;});
   const A=Object.values(G).map(g=>Object.assign(g,{codeliste:g.codes.sort().join(', ')}));
-  document.getElementById('p_sum').innerHTML=`<b>${L(A.length)}</b> Artikel betroffen · <b class="neg">${L(A.filter(a=>a.fehler>0).length)}</b> mit mindestens einem Fehler · Ø <b>${(P.length/A.length).toFixed(1)}</b> Meldungen je Artikel`;
+  document.getElementById('p_sum').innerHTML=`<b>${L(A.length)}</b> Artikel betroffen · <b class="neg">${L(A.filter(a=>a.fehler>0).length)}</b> mit mindestens einem Fehler · Ø <b>${(A.length ? P.length/A.length : 0).toFixed(1)}</b> Meldungen je Artikel`;
   table(document.getElementById('p_art'),[
     {k:'name',l:'Artikel',t:1,w:1,f:(v,r)=>az(v,r.asin)},{k:'sku',l:'SKU',t:1},
     {k:'anz',l:'Meldungen',f:v=>L(v),bar:1},{k:'fehler',l:'davon Fehler',f:v=>v?`<span class="neg">${L(v)}</span>`:'–'},
     {k:'warn',l:'Warnungen',f:v=>v?L(v):'–'},{k:'codeliste',l:'Codes',t:1,w:1},
     {k:'bestand',l:'Bestand',f:v=>L(v)},{k:'risk',l:'Removal-Risiko',t:1},{k:'rel',l:'Umsatz 6 Mon.',f:v=>EUR(v,0)}],
     A,{sort:'rel',search:['name','sku','codeliste'],filters:[{label:'Alle Artikel',fn:()=>1},{label:'Nur mit Fehler',fn:r=>r.fehler>0},{label:'Nur mit Bestand',fn:r=>r.bestand>0},{label:'Mehrere Meldungen',fn:r=>r.anz>1}]});
-  document.getElementById('p_tiles').innerHTML=[tile(L(P.filter(x=>x.grad=='Fehler').length),'Fehler (Top 300 nach Relevanz)','neg',1),tile(L(P.filter(x=>x.grad!='Fehler').length),'Warnungen'),tile(L(P.filter(x=>x.bestand>0).length),'davon mit Bestand')].join('');
-  table(document.getElementById('p_tab'),[{k:'sku',l:'SKU',t:1},{k:'name',l:'Produkt',t:1,w:1,f:(v,r)=>az(v,r.asin)},{k:'grad',l:'Grad',t:1},{k:'code',l:'Code',t:1},{k:'msg',l:'Meldung',t:1,w:1},{k:'bestand',l:'Bestand',f:v=>L(v)},{k:'rel',l:'Umsatz 6 Mon.',f:v=>EUR(v)}],P,{sort:'rel',search:['sku','name','msg','code'],filters:[{label:'Alle',fn:()=>1},{label:'Nur Fehler',fn:x=>x.grad=='Fehler'},{label:'Mit Bestand',fn:x=>x.bestand>0}]});
+  const counts=SmkIssues.issueCounts(P);
+  document.getElementById('p_tiles').innerHTML=[tile(L(counts.error),'Fehler (Top 300 nach Relevanz)','neg',1),tile(L(counts.warning),'Warnungen'),tile(L(counts.info),'Informationen'),tile(L(counts.other),'Sonstige / ohne Grad'),tile(L(P.filter(x=>x.bestand>0).length),'Meldungen mit Bestand')].join('');
+  const severity=document.getElementById('issue_severity'),code=document.getElementById('issue_code'),stock=document.getElementById('issue_stock');
+  [...new Set(P.map(x=>String(x.code || '').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'de',{numeric:true})).forEach(value=>code.add(new Option(value,value)));
+  document.getElementById('issue_reset').addEventListener('click',()=>{severity.value='';code.value='';stock.checked=false;severity.dispatchEvent(new Event('change'));});
+  const detail=document.getElementById('issue_dialog');
+  document.getElementById('issue_close').addEventListener('click',()=>detail.close());
+  document.getElementById('p_tab').addEventListener('click',event=>{
+    const button=event.target.closest('button[data-issue-id]');
+    if(!button) return;
+    const item=P[Number(button.dataset.issueId)]; if(!item) return;
+    document.getElementById('issue_detail_identity').textContent=[item.name,item.sku?'SKU: '+item.sku:'',item.asin?'ASIN: '+item.asin:''].filter(Boolean).join(' · ');
+    document.getElementById('issue_detail_meta').textContent=[item.grad?'Schweregrad: '+item.grad:'',item.code?'Code: '+item.code:'',item.risk?'Removal-Risiko: '+item.risk:''].filter(Boolean).join(' · ');
+    document.getElementById('issue_detail_message').textContent=item.msg || 'Keine Meldung im Import enthalten.';
+    detail.showModal();
+  });
+  table(document.getElementById('p_tab'),[{k:'sku',l:'SKU',t:1},{k:'name',l:'Produkt',t:1,w:1,f:(v,r)=>az(v,r.asin)},{k:'grad',l:'Grad',t:1},{k:'code',l:'Code',t:1},{k:'msg',l:'Meldung',t:1,w:1,f:(v,r)=>`<button type="button" class="lnk" data-issue-id="${r.detailId}">${E(v || 'Meldung öffnen')}</button>`},{k:'bestand',l:'Bestand',f:v=>L(v)},{k:'rel',l:'Umsatz 6 Mon.',f:v=>EUR(v)}],P,{sort:'rel',search:['sku','asin','name','msg','code'],filterInputs:[severity,code,stock],additionalFilter:r=>SmkIssues.issueMatches(r,{severity:severity.value,code:code.value,inStock:stock.checked})});
 });
 
 // ================= eBay =================
