@@ -250,7 +250,7 @@ section[hidden]{display:none}
 </main></div>
 
 <script src="convert.js"></script>
-<script type="module" src="updates.js?v=20261130-3"></script>
+<script type="module" src="updates.js?v=20261130-4"></script>
 <script src="amazon-periods.js?v=20261127-1"></script>
 <script>
 function dIso(s){return String(s).split('-').reverse().join('.')}
