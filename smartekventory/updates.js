@@ -1,6 +1,7 @@
 // smartekventory.app-shell: veröffentlichte Änderungen, keine Geschäftsdaten.
 export const RELEASES = [
   {date:'2026-11-30',title:'Dokumente, Blog und Änderungsprotokoll',items:[
+    'Marken und Schutzrechte enthält nun einen Fahrplan für Namensauswahl, Recherche, Markenform, Klassen, Kosten und Einreichung.',
     'Hosting und Skalierung sowie Marken und Schutzrechte sind nun unter Planung & Wirtschaftlichkeit eingeordnet.',
     'Die Belegeinstellungen stehen gemeinsam mit Dokumentenbuilder1 und Dokumentenbuilder2 im Bereich Dokumente. Die Einstellungen gelten je nach Kontext für Mandant, Shop, Dokumentart, Sprache und Vorlage.',
     'Das Änderungsprotokoll ist zusätzlich unten im Bereich Inhalte direkt über die Navigation erreichbar.',
