@@ -1,5 +1,10 @@
 // smartekventory.app-shell: veröffentlichte Änderungen, keine Geschäftsdaten.
 export const RELEASES = [
+  {date:'2026-11-30',title:'Dokumente, Blog und Änderungsprotokoll',items:[
+    'Die Belegeinstellungen stehen gemeinsam mit Dokumentenbuilder1 und Dokumentenbuilder2 im Bereich Dokumente. Die Einstellungen gelten je nach Kontext für Mandant, Shop, Dokumentart, Sprache und Vorlage.',
+    'Das Änderungsprotokoll ist zusätzlich unten im Bereich Inhalte direkt über die Navigation erreichbar.',
+    'Der Blog enthält eine interne Rückschau auf nachvollziehbare Arbeiten vom 27. bis 30. November, mit Hinweisen zu Testansichten und offenen Aufgaben.'
+  ],limits:'Für den 24. bis 26. November liegen in dieser Rückschau keine ausreichend detaillierten Tagesnachweise vor.'},
   {date:'2026-11-30',title:'Angebot, Kosten und Planung',items:[
     'Die Navigation trennt „Unser Angebot“ von der neuen Kategorie „Planung & Wirtschaftlichkeit“ mit Preisstrategie, Kosten pro Mandant, Werbung und Budget sowie Gewinn vor Steuern.',
     'Der letzte Datenimport und der Softwarestand werden getrennt angezeigt. Das Änderungsprotokoll wurde ergänzt.',
